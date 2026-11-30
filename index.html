@@ -82,6 +82,11 @@
         body:not(.is-admin) .admin-only {
             display: none !important;
         }
+
+        /* 卡片大小档位：小 = 紧凑内边距与标题，大 = 在 xl 下横跨两列 */
+        .nav-size-s { padding: 1rem !important; }
+        .nav-size-s h3 { font-size: 1rem !important; margin-bottom: 0.75rem; }
+        .nav-size-s .grid { gap: 0.5rem; }
     </style>
 </head>
 <body class="theme-dark font-sans antialiased selection:bg-indigo-500 selection:text-white">
@@ -172,7 +177,10 @@
         <div id="main-nav-grid" class="w-full grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8 relative z-10 items-start">
             
             <div id="card-recommend" class="glass-card rounded-2xl p-6 shadow-xl hover:border-indigo-500/30 transition-all duration-300">
-                <h3 class="text-lg font-semibold text-indigo-400 mb-4 flex items-center"><i class="fas fa-star mr-2.5"></i> <span data-i18n="cardRec">常用推荐</span></h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-indigo-400 flex items-center"><i class="fas fa-star mr-2.5"></i> <span data-i18n="cardRec">常用推荐</span></h3>
+                    <button type="button" onclick="cycleCardSize('card-recommend')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50] shrink-0" title="调整卡片大小"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 bg-slate-500/5 rounded-xl hover:bg-indigo-600/20 transition-all"><i class="fab fa-github text-xl text-slate-400"></i> <span class="text-sm font-medium">GitHub</span></a>
                     <a href="https://www.youtube.com/@kejigongxiang" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 bg-slate-500/5 rounded-xl hover:bg-indigo-600/20 transition-all"><i class="fab fa-youtube text-xl text-red-500"></i> <span class="text-sm font-medium">YouTube</span></a>
@@ -184,7 +192,10 @@
             </div>
 
             <div id="card-develop" class="glass-card rounded-2xl p-6 shadow-xl hover:border-purple-500/30 transition-all duration-300">
-                <h3 class="text-lg font-semibold text-purple-400 mb-4 flex items-center"><i class="fas fa-code mr-2.5"></i> <span data-i18n="cardDev">效率与开发</span></h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-purple-400 flex items-center"><i class="fas fa-code mr-2.5"></i> <span data-i18n="cardDev">效率与开发</span></h3>
+                    <button type="button" onclick="cycleCardSize('card-develop')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50] shrink-0" title="调整卡片大小"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 bg-slate-500/5 rounded-xl hover:bg-purple-600/20 transition-all"><i class="fas fa-cloud text-xl text-orange-400"></i> <span class="text-sm font-medium">Cloudflare</span></a>
                     <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 p-3 bg-slate-500/5 rounded-xl hover:bg-purple-600/20 transition-all"><i class="fas fa-robot text-xl text-emerald-400"></i> <span class="text-sm font-medium">ChatGPT</span></a>
@@ -195,10 +206,13 @@
                 </div>
             </div>
 
-            <div id="card-custom" class="glass-card rounded-2xl p-6 shadow-xl hover:border-pink-500/30 transition-all duration-300 xl:col-span-1">
+            <div id="card-custom" class="glass-card rounded-2xl p-6 shadow-xl hover:border-pink-500/30 transition-all duration-300">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-semibold text-pink-400 flex items-center"><i class="fas fa-folder-plus mr-2.5"></i> <span data-i18n="cardCustom">站长推荐</span></h3>
-                    <button type="button" onclick="openLinkModal('custom')" class="admin-only text-xs px-2.5 py-1 bg-pink-600/20 text-pink-400 border border-pink-500/20 rounded-lg hover:bg-pink-600/40 transition-colors cursor-pointer z-[50]" data-i18n="addCloud">添加 (云端)</button>
+                    <div class="flex gap-1.5 shrink-0 ml-2">
+                        <button type="button" onclick="cycleCardSize('card-custom')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]" title="调整卡片大小"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
+                        <button type="button" onclick="openLinkModal('custom')" class="admin-only text-xs px-2.5 py-1 bg-pink-600/20 text-pink-400 border border-pink-500/20 rounded-lg hover:bg-pink-600/40 transition-colors cursor-pointer z-[50]" data-i18n="addCloud">添加 (云端)</button>
+                    </div>
                 </div>
                 <div id="custom-links-container"></div>
                 <div id="expand-action-wrapper" class="mt-4 pt-2 border-t border-slate-500/10 text-center hidden">
@@ -251,7 +265,12 @@
         let currentEngineKey = 'bing';
         
         // 全局云端配置中心：整合了壁纸、分类区域 和 【新增】管理员密码
-        let cloudConfig = { wallpaper: "", dynamicSections: [], adminPwd: "" };
+        let cloudConfig = { wallpaper: "", dynamicSections: [], adminPwd: "", cardSizes: {} };
+
+        // 固定分组卡片 ID 与大小档位（s=小 / m=中 / l=大）
+        const STATIC_CARD_IDS = ['card-recommend', 'card-develop', 'card-custom'];
+        const CARD_SIZE_ORDER = ['s', 'm', 'l'];
+        const SIZE_LABEL_KEY = { s: 'sizeS', m: 'sizeM', l: 'sizeL' };
 
         let dragType = null; 
         let dragSecId = null; 
@@ -273,6 +292,7 @@
                 weatherCloudy: "多云", weatherClear: "晴朗", weatherRain: "阵雨", weatherSnow: "降雪", weatherThunder: "雷阵雨", weatherDefault: "风调雨顺 · 晴", validUrlMsg: "提示：请输入有效的网址！",
                 addSectionBtn: "添加自定义区域", promptSectionName: "请输入新区域的名称 (例如：AI工具)：", delSectionConfirm: "确定要删除整个区域及其所有链接吗？", modalAddSection: "添加到自定义区域",
                 renameSectionPrompt: "请输入新的区域名称：",
+                sizeTitle: "调整卡片大小", sizeS: "小", sizeM: "中", sizeL: "大",
                 pwdTitle: "修改管理员密码 (全站同步)", pwdInputPlace: "输入新密码", saveBtn: "保存", pwdUpdateSuccess: "管理员密码修改成功！下次登录生效。"
             },
             en: {
@@ -290,6 +310,7 @@
                 weatherCloudy: "Cloudy", weatherClear: "Clear", weatherRain: "Rain", weatherSnow: "Snow", weatherThunder: "Thunder", weatherDefault: "Good Weather · Clear", validUrlMsg: "Please enter a valid URL!",
                 addSectionBtn: "Add Custom Section", promptSectionName: "Enter new section name (e.g., AI Tools):", delSectionConfirm: "Are you sure you want to delete this entire section?", modalAddSection: "Add to Custom Section",
                 renameSectionPrompt: "Enter new section name:",
+                sizeTitle: "Card Size", sizeS: "Small", sizeM: "Medium", sizeL: "Large",
                 pwdTitle: "Change Admin Password (Cloud Sync)", pwdInputPlace: "Enter new password", saveBtn: "Save", pwdUpdateSuccess: "Admin password updated successfully! Valid on next login."
             }
         };
@@ -313,7 +334,7 @@
             document.getElementById('page-title').innerText = t('pageTitle');
             document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.getAttribute('data-i18n')); });
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
-            loadCustomLinks(); renderDynamicSections();
+            loadCustomLinks(); renderDynamicSections(); applyStaticCardSizes();
         }
 
         // --- 1. 管理员鉴权 (动态密码校验) ---
@@ -440,13 +461,18 @@
                         }
                         if (configData.dynamicSections) { cloudConfig.dynamicSections = configData.dynamicSections; localStorage.setItem('nav_dynamic_sections', JSON.stringify(cloudConfig.dynamicSections)); }
                         if (configData.adminPwd) { cloudConfig.adminPwd = configData.adminPwd; }
+                        if (configData.cardSizes && typeof configData.cardSizes === 'object') { cloudConfig.cardSizes = configData.cardSizes; localStorage.setItem('nav_card_sizes', JSON.stringify(cloudConfig.cardSizes)); }
                     }
                 }
             } catch (e) {}
 
-            if (!savedBg && !document.body.classList.contains('bg-cleared')) savedBg = globalDefaultBg; 
+            if (!savedBg && !document.body.classList.contains('bg-cleared')) savedBg = globalDefaultBg;
             if (savedBg) { applyWallpaperStyles(savedBg); document.getElementById('custom-bg-input').value = savedBg; document.getElementById('clear-bg-btn').classList.remove('hidden'); }
+            if (!cloudConfig.cardSizes || typeof cloudConfig.cardSizes !== 'object') {
+                cloudConfig.cardSizes = JSON.parse(localStorage.getItem('nav_card_sizes') || '{}') || {};
+            }
             renderDynamicSections();
+            applyStaticCardSizes();
         }
 
         async function updateCloudConfig(key, value) {
@@ -479,7 +505,40 @@
             updateCloudConfig('wallpaper', "");
         }
 
-        // --- 4. 动态自定义区域管理 ---
+        // --- 4. 卡片大小调整（小/中/大 三档循环，云端同步） ---
+        function cardSizeOf(id) { return (cloudConfig.cardSizes && cloudConfig.cardSizes[id]) || 'm'; }
+        function applyCardSizeClass(el, size) {
+            el.classList.remove('nav-size-s', 'xl:col-span-2');
+            if (size === 's') el.classList.add('nav-size-s');
+            if (size === 'l') el.classList.add('xl:col-span-2');
+        }
+        function applyStaticCardSizes() {
+            STATIC_CARD_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const size = cardSizeOf(id);
+                applyCardSizeClass(el, size);
+                const btn = el.querySelector('button[title="调整卡片大小"]');
+                if (btn) btn.innerHTML = `<i class="fas fa-up-right-and-down-left-from-center"></i> <span>${t(SIZE_LABEL_KEY[size])}</span>`;
+            });
+        }
+        function cycleCardSize(id) {
+            const next = CARD_SIZE_ORDER[(CARD_SIZE_ORDER.indexOf(cardSizeOf(id)) + 1) % CARD_SIZE_ORDER.length];
+            cloudConfig.cardSizes = cloudConfig.cardSizes || {};
+            cloudConfig.cardSizes[id] = next;
+            localStorage.setItem('nav_card_sizes', JSON.stringify(cloudConfig.cardSizes));
+            applyStaticCardSizes();
+            updateCloudConfig('cardSizes', cloudConfig.cardSizes);
+        }
+        function cycleSectionSize(secId) {
+            const secs = cloudConfig.dynamicSections || [];
+            const sec = secs.find(s => s.id === secId);
+            if (!sec) return;
+            sec.size = CARD_SIZE_ORDER[(CARD_SIZE_ORDER.indexOf(sec.size || 'm') + 1) % CARD_SIZE_ORDER.length];
+            saveDynamicSections(secs);
+        }
+
+        // --- 4b. 动态自定义区域管理 ---
         function saveDynamicSections(sections) {
             localStorage.setItem('nav_dynamic_sections', JSON.stringify(sections));
             updateCloudConfig('dynamicSections', sections);
@@ -525,9 +584,11 @@
             secs.forEach((sec) => {
                 const isExpanded = !!expandedDynamicSections[sec.id];
                 const linkCount = sec.links.length;
-                const isCompact = linkCount > 6;
+                const size = sec.size || 'm';
+                // 小档强制紧凑；中档沿用原有“链接多于 6 个自动紧凑”的逻辑；大档保持宽松
+                const isCompact = size === 's' || (size === 'm' && linkCount > 6);
 
-                let gridCols = isCompact ? 'grid-cols-3 gap-2' : 'grid-cols-2 gap-3';
+                let gridCols = isCompact ? 'grid-cols-3 gap-2' : (size === 'l' ? 'grid-cols-3 gap-3' : 'grid-cols-2 gap-3');
                 let visibleLinks = sec.links;
                 let showExpandBtn = false;
 
@@ -539,7 +600,7 @@
                 }
 
                 const card = document.createElement('div');
-                card.className = "dynamic-section-card glass-card rounded-2xl p-6 shadow-xl hover:border-indigo-500/30 transition-all duration-300 relative xl:col-span-1";
+                card.className = "dynamic-section-card glass-card rounded-2xl p-6 shadow-xl hover:border-indigo-500/30 transition-all duration-300 relative " + (size === 'l' ? 'xl:col-span-2' : 'xl:col-span-1') + (size === 's' ? ' nav-size-s' : '');
                 card.id = `section-${sec.id}`;
                 card.draggable = true;
                 card.ondragstart = (e) => handleDragStart(e, 'section', sec.id);
@@ -604,6 +665,7 @@
                             <i class="fas fa-layer-group mr-2.5"></i> <span>${sec.title}</span>
                         </h3>
                         <div class="flex gap-1.5 shrink-0 ml-2">
+                            <button type="button" onclick="cycleSectionSize('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]" title="${t('sizeTitle')}"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
                             <button type="button" onclick="openLinkModal('section_${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]">${t('addCloud')}</button>
                             <button type="button" onclick="renameCustomSection('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-sky-600/20 text-sky-400 border border-sky-500/20 rounded-md hover:bg-sky-600/40 transition-colors cursor-pointer z-[50]"><i class="fas fa-pen"></i></button>
                             <button type="button" onclick="deleteCustomSection('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-red-600/20 text-red-400 border border-red-500/20 rounded-md hover:bg-red-600/40 transition-colors cursor-pointer z-[50]"><i class="fas fa-trash"></i></button>
