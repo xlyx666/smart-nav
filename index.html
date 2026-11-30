@@ -83,10 +83,12 @@
             display: none !important;
         }
 
-        /* 卡片大小档位：小 = 紧凑内边距与标题，大 = 在 xl 下横跨两列 */
+        /* 卡片大小档位：小 = 紧凑内边距与标题；大 = 纵向扩展（加大内边距与网格行距，卡片变高，不做横向跨列） */
         .nav-size-s { padding: 1rem !important; }
         .nav-size-s h3 { font-size: 1rem !important; margin-bottom: 0.75rem; }
         .nav-size-s .grid { gap: 0.5rem; }
+        .nav-size-l { padding: 1.75rem !important; }
+        .nav-size-l .grid { gap: 1.25rem; }
     </style>
 </head>
 <body class="theme-dark font-sans antialiased selection:bg-indigo-500 selection:text-white">
@@ -508,9 +510,9 @@
         // --- 4. 卡片大小调整（小/中/大 三档循环，云端同步） ---
         function cardSizeOf(id) { return (cloudConfig.cardSizes && cloudConfig.cardSizes[id]) || 'm'; }
         function applyCardSizeClass(el, size) {
-            el.classList.remove('nav-size-s', 'xl:col-span-2');
+            el.classList.remove('nav-size-s', 'nav-size-l');
             if (size === 's') el.classList.add('nav-size-s');
-            if (size === 'l') el.classList.add('xl:col-span-2');
+            if (size === 'l') el.classList.add('nav-size-l');
         }
         function applyStaticCardSizes() {
             STATIC_CARD_IDS.forEach(id => {
@@ -528,6 +530,7 @@
             cloudConfig.cardSizes[id] = next;
             localStorage.setItem('nav_card_sizes', JSON.stringify(cloudConfig.cardSizes));
             applyStaticCardSizes();
+            if (id === 'card-custom') loadCustomLinks(); // 站长推荐折叠状态与行距随档位变化，需重渲染
             updateCloudConfig('cardSizes', cloudConfig.cardSizes);
         }
         function cycleSectionSize(secId) {
@@ -585,22 +588,23 @@
                 const isExpanded = !!expandedDynamicSections[sec.id];
                 const linkCount = sec.links.length;
                 const size = sec.size || 'm';
-                // 小档强制紧凑；中档沿用原有“链接多于 6 个自动紧凑”的逻辑；大档保持宽松
+                // 小档强制紧凑；中档沿用原有“链接多于 6 个自动紧凑”的逻辑；大档纵向扩展
                 const isCompact = size === 's' || (size === 'm' && linkCount > 6);
 
-                let gridCols = isCompact ? 'grid-cols-3 gap-2' : (size === 'l' ? 'grid-cols-3 gap-3' : 'grid-cols-2 gap-3');
+                // 大档纵向扩展：宽度不变（仍 2 列），行距加大，且不折叠（显示全部链接，卡片变高）
+                let gridCols = isCompact ? 'grid-cols-3 gap-2' : (size === 'l' ? 'grid-cols-2 gap-4' : 'grid-cols-2 gap-3');
                 let visibleLinks = sec.links;
                 let showExpandBtn = false;
 
                 if (linkCount > 9) {
-                    showExpandBtn = true;
-                    if (!isExpanded) {
+                    showExpandBtn = size !== 'l';
+                    if (!isExpanded && size !== 'l') {
                         visibleLinks = sec.links.slice(0, 9);
                     }
                 }
 
                 const card = document.createElement('div');
-                card.className = "dynamic-section-card glass-card rounded-2xl p-6 shadow-xl hover:border-indigo-500/30 transition-all duration-300 relative " + (size === 'l' ? 'xl:col-span-2' : 'xl:col-span-1') + (size === 's' ? ' nav-size-s' : '');
+                card.className = "dynamic-section-card glass-card rounded-2xl p-6 shadow-xl hover:border-indigo-500/30 transition-all duration-300 relative xl:col-span-1" + (size === 's' ? ' nav-size-s' : '') + (size === 'l' ? ' nav-size-l' : '');
                 card.id = `section-${sec.id}`;
                 card.draggable = true;
                 card.ondragstart = (e) => handleDragStart(e, 'section', sec.id);
@@ -766,9 +770,12 @@
             const isCompact = links.length > 6;
             container.className = isCompact ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-3';
 
+            // 大档纵向扩展：不折叠（显示全部链接），行距加大，宽度不变
+            const customSize = cardSizeOf('card-custom');
+            if (customSize === 'l') container.classList.add('gap-4');
             let visibleLinks = links;
             let showExpandBtn = false;
-            if (links.length > 9) { showExpandBtn = true; if (!isCustomLinksExpanded) visibleLinks = links.slice(0, 9); }
+            if (links.length > 9) { showExpandBtn = customSize !== 'l'; if (!isCustomLinksExpanded && customSize !== 'l') visibleLinks = links.slice(0, 9); }
 
             const pClass = isCompact ? 'p-2' : 'p-3'; const spaceXClass = isCompact ? 'space-x-1.5' : 'space-x-2.5';
             const iconSizeClass = isCompact ? 'w-4 h-4 text-[9px]' : 'w-5 h-5 text-[10px]'; const imgSizeClass = isCompact ? 'w-4 h-4' : 'w-5 h-5';
