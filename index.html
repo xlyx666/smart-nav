@@ -108,15 +108,20 @@
         .dynamic-section-card a i, .dynamic-section-card a img { transition: transform .2s ease; }
         .dynamic-section-card a:hover i, .dynamic-section-card a:hover img { transform: scale(1.12); }
 
-        /* 链接操作按钮：桌面悬停显示，触屏常显 */
+        /* 链接操作按钮：桌面悬停显示；触屏只显示一个「⋮」，点开才展开操作，避免挤占链接文字 */
         .link-actions { opacity: 0; transition: opacity .18s ease; }
         .group:hover .link-actions { opacity: 1; }
+        .link-menu-btn { display: none; }
         @media (hover: none) {
-            .link-actions { opacity: 1 !important; }
+            .link-actions { opacity: 0 !important; pointer-events: none; }
+            .group.actions-open .link-actions {
+                opacity: 1 !important; pointer-events: auto;
+            }
+            .link-menu-btn { display: inline-flex !important; }
             .section-move { display: inline-flex !important; }
             .link-grip { display: none !important; }
-            /* 触屏常显操作按钮，给文字留出避让空间 */
-            .dynamic-section-card .group a { padding-right: 4.75rem !important; }
+            /* 只给「⋮」留出窄窄一条避让空间 */
+            .dynamic-section-card .group a { padding-right: 1.6rem !important; }
         }
         @media (hover: hover) {
             .section-move { display: none !important; }
@@ -571,7 +576,8 @@
                 const isCompact = size === 's' || (size === 'm' && linkCount > 6);
 
                 // 大档纵向扩展：宽度不变（仍 2 列），行距加大，且不折叠（显示全部链接，卡片变高）
-                let gridCols = isCompact ? 'grid-cols-3 gap-2' : (size === 'l' ? 'grid-cols-2 gap-4' : 'grid-cols-2 gap-3');
+                // 手机上单列宽度有限，紧凑档两列起、sm 以上再变三列，避免文字被挤成一个字
+                let gridCols = isCompact ? 'grid-cols-2 sm:grid-cols-3 gap-2' : (size === 'l' ? 'grid-cols-2 gap-4' : 'grid-cols-2 gap-3');
                 let visibleLinks = sec.links;
                 let showExpandBtn = false;
 
@@ -631,7 +637,8 @@
                                     ${displayIcon} <span class="${textSizeClass} font-medium truncate">${displayName}</span>
                                 </a>
                             </div>
-                            <div class="link-actions admin-only absolute ${btnClass} flex items-center gap-0.5 bg-slate-900/85 border border-slate-600/40 rounded-md backdrop-blur-sm px-1 py-0.5 z-[20]">
+                            <button type="button" onclick="toggleLinkActions(event)" class="link-menu-btn admin-only absolute right-1 top-1/2 -translate-y-1/2 items-center justify-center w-5 h-5 text-slate-400 hover:text-indigo-300 bg-slate-500/10 rounded cursor-pointer z-[25]" title="更多操作"><i class="fas fa-ellipsis-vertical text-[10px]"></i></button>
+                            <div class="link-actions admin-only absolute ${btnClass} flex items-center gap-0.5 bg-slate-900/90 border border-slate-600/40 rounded-md backdrop-blur-sm px-1 py-0.5 z-[30]">
                                 <button type="button" onclick="moveLink(event, '${sec.id}', ${idx}, -1)" class="text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer px-0.5" title="${t('moveUp')}"><i class="fas fa-arrow-up"></i></button>
                                 <button type="button" onclick="moveLink(event, '${sec.id}', ${idx}, 1)" class="text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer px-0.5" title="${t('moveDown')}"><i class="fas fa-arrow-down"></i></button>
                                 <button type="button" onclick="openEditLinkModal('${sec.id}', ${idx})" class="text-slate-300 hover:text-sky-300 transition-colors cursor-pointer px-0.5" title="${t('editLink')}"><i class="fas fa-pen"></i></button>
@@ -838,6 +845,16 @@
             } toggleModal(false);
         }
 
+        // 触屏：点「⋮」展开该行的操作按钮（桌面端该按钮不显示）
+        function toggleLinkActions(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const row = e.currentTarget.closest('.group');
+            if (!row) return;
+            const wasOpen = row.classList.contains('actions-open');
+            document.querySelectorAll('.group.actions-open').forEach(g => g.classList.remove('actions-open'));
+            if (!wasOpen) row.classList.add('actions-open');
+        }
+
         // 链接排序（触屏设备没有原生拖拽，用按钮兜底）
         function moveLink(e, secId, idx, dir) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -862,7 +879,11 @@
         }
 
         // --- 初始化运转 ---
-        document.addEventListener('click', () => { document.getElementById('engine-menu').classList.add('hidden'); document.getElementById('theme-panel').classList.add('hidden'); });
+        document.addEventListener('click', () => {
+            document.getElementById('engine-menu').classList.add('hidden');
+            document.getElementById('theme-panel').classList.add('hidden');
+            document.querySelectorAll('.group.actions-open').forEach(g => g.classList.remove('actions-open'));
+        });
 
         // 键盘快捷键：`/` 聚焦搜索框，`Esc` 关闭弹窗与浮层
         document.addEventListener('keydown', (e) => {
