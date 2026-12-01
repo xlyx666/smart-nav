@@ -89,6 +89,62 @@
         .nav-size-s .grid { gap: 0.5rem; }
         .nav-size-l { padding: 1.75rem !important; }
         .nav-size-l .grid { gap: 1.25rem; }
+
+        /* 时钟使用等宽数字，避免秒数变化时整行抖动 */
+        #clock { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+        /* 浅色主题下的壁纸遮罩：用浅色蒙版，避免浅壁纸被压暗发灰 */
+        body.theme-light.has-custom-bg::before { background: rgba(248, 250, 252, 0.62); }
+
+        /* 卡片微交互：悬停轻微上浮 + 顶部渐变强调条 */
+        .dynamic-section-card { will-change: transform; }
+        .dynamic-section-card:hover { transform: translateY(-3px); }
+        .dynamic-section-card::after {
+            content: ''; position: absolute; left: 1rem; right: 1rem; top: 0; height: 2px;
+            border-radius: 9999px; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+            opacity: 0; transition: opacity .3s ease;
+        }
+        .dynamic-section-card:hover::after { opacity: .85; }
+        .dynamic-section-card a i, .dynamic-section-card a img { transition: transform .2s ease; }
+        .dynamic-section-card a:hover i, .dynamic-section-card a:hover img { transform: scale(1.12); }
+
+        /* 链接操作按钮：桌面悬停显示，触屏常显 */
+        .link-actions { opacity: 0; transition: opacity .18s ease; }
+        .group:hover .link-actions { opacity: 1; }
+        @media (hover: none) {
+            .link-actions { opacity: 1 !important; }
+            .section-move { display: inline-flex !important; }
+            .link-grip { display: none !important; }
+            /* 触屏常显操作按钮，给文字留出避让空间 */
+            .dynamic-section-card .group a { padding-right: 4.75rem !important; }
+        }
+        @media (hover: hover) {
+            .section-move { display: none !important; }
+        }
+
+        /* 弹窗动画 */
+        #modal:not(.hidden) .modal-panel { animation: modalIn .22s cubic-bezier(.2, .8, .3, 1); }
+        #modal:not(.hidden) { animation: fadeIn .18s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* 搜索框聚焦光晕 */
+        .search-shell { transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease; }
+        .search-shell:focus-within {
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, .18), 0 18px 40px -12px rgba(99, 102, 241, .45);
+            border-color: rgba(99, 102, 241, .7) !important;
+        }
+        .kbd-hint {
+            font-size: 10px; line-height: 1; padding: 4px 6px; border-radius: 6px;
+            border: 1px solid currentColor; opacity: .45; font-family: ui-monospace, monospace;
+        }
+        @media (hover: none) { .kbd-hint { display: none; } }
+
+        /* 空状态引导 */
+        .empty-state {
+            border: 1px dashed rgba(148, 163, 184, .35);
+            background: rgba(148, 163, 184, .06);
+        }
     </style>
 </head>
 <body class="theme-dark font-sans antialiased selection:bg-indigo-500 selection:text-white">
@@ -140,8 +196,8 @@
     <div class="max-w-7xl mx-auto px-4 py-12 lg:py-20 flex flex-col items-center">
         
         <!-- 时间与问候语组件 -->
-        <div class="text-center mb-10 animate-fade-in">
-            <h1 id="clock" class="text-5xl lg:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-2">00:00:00</h1>
+        <div class="text-center mb-6 animate-fade-in">
+            <h1 id="clock" class="text-4xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-2">00:00:00</h1>
             <div class="flex items-center justify-center space-x-3 text-sm md:text-base font-medium tracking-wide opacity-90">
                 <span id="greeting" class="text-indigo-400">正在筹备问候语...</span>
                 <span class="opacity-30">|</span>
@@ -152,9 +208,9 @@
         </div>
 
         <!-- 搜索引擎组件 -->
-        <div class="w-full max-w-2xl mb-16 relative z-[100]">
+        <div class="w-full max-w-2xl mb-10 relative z-[100]">
             <form id="search-form" action="https://cn.bing.com/search" method="get" target="_blank" rel="noopener noreferrer" class="relative">
-                <div class="flex items-center glass-input rounded-2xl border border-slate-700/40 shadow-2xl focus-within:border-indigo-500/80 transition-all duration-300">
+                <div class="search-shell flex items-center glass-input rounded-2xl border border-slate-700/40 shadow-2xl focus-within:border-indigo-500/80 transition-all duration-300">
                     <div class="relative pl-4">
                         <button type="button" aria-label="切换搜索引擎" id="engine-btn" onclick="toggleEngineMenu(event)" class="flex items-center space-x-2 text-slate-400 hover:text-indigo-400 transition-colors py-4 pr-2 cursor-pointer">
                             <i id="engine-icon" class="fab fa-microsoft text-teal-400"></i>
@@ -168,6 +224,7 @@
                         </div>
                     </div>
                     <input type="text" id="search-input" name="q" data-i18n-placeholder="searchBing" placeholder="在 必应 Bing 中搜索..." autocomplete="off" class="w-full bg-transparent border-none py-4 px-3 focus:outline-none focus:ring-0 text-base">
+                    <span class="kbd-hint mr-1 text-slate-400 select-none" title="按 / 快速定位搜索框">/</span>
                     <button type="submit" aria-label="搜索" class="mr-3 p-2.5 text-slate-400 hover:text-indigo-400 transition-colors">
                         <i class="fas fa-search text-lg"></i>
                     </button>
@@ -176,7 +233,7 @@
         </div>
 
         <!-- 导航卡片网格 -->
-        <div id="main-nav-grid" class="w-full grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8 relative z-10 items-start">
+        <div id="main-nav-grid" class="w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 mb-8 relative z-10 items-start">
             
             <!-- 添加动态分类按钮 (管理员可见) -->
             <div id="add-section-card" class="admin-only glass-card rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-500/50 transition-all border-dashed border-2 border-slate-500/30 xl:col-span-1" onclick="addCustomSection()" style="min-height: 180px;">
@@ -193,7 +250,7 @@
 
     <!-- 弹窗模态框 -->
     <div id="modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-[300]" onclick="closeModalOnBlank(event)">
-        <div class="bg-slate-900 border border-slate-700/80 p-6 rounded-2xl w-full max-w-sm shadow-2xl text-slate-100" onclick="event.stopPropagation()">
+        <div class="modal-panel bg-slate-900 border border-slate-700/80 p-6 rounded-2xl w-full max-w-sm shadow-2xl text-slate-100" onclick="event.stopPropagation()">
             <h4 id="modal-title" class="text-md font-semibold text-slate-200 mb-4 flex items-center"><i class="fas fa-link mr-2 text-indigo-400"></i><span id="modal-title-text">添加网址</span></h4>
             <div class="space-y-4 mb-6">
                 <div>
@@ -217,6 +274,7 @@
         let currentLang = localStorage.getItem('nav_lang') || 'zh';
         let expandedDynamicSections = {};
         let currentModalTarget = '';
+        let editingLink = null; // 正在编辑的链接 { secId, idx }
         let currentEngineKey = 'bing';
 
         // 全局云端配置中心：整合了壁纸、分类区域 和 【新增】管理员密码
@@ -244,6 +302,8 @@
                 addSectionBtn: "添加自定义区域", promptSectionName: "请输入新区域的名称 (例如：AI工具)：", delSectionConfirm: "确定要删除整个区域及其所有链接吗？", modalAddSection: "添加到自定义区域",
                 renameSectionPrompt: "请输入新的区域名称：",
                 sizeTitle: "调整卡片大小",
+                editLink: "编辑", moveUp: "上移", moveDown: "下移", editTitle: "编辑链接", editSaved: "已保存修改",
+                emptyTitle: "这里还空着", emptyHint: "登录管理员后，点「添加自定义区域」开始整理常用站点。",
                 pwdTitle: "修改管理员密码 (全站同步)", pwdInputPlace: "输入新密码", saveBtn: "保存", pwdUpdateSuccess: "管理员密码修改成功！下次登录生效。"
             },
             en: {
@@ -260,6 +320,8 @@
                 addSectionBtn: "Add Custom Section", promptSectionName: "Enter new section name (e.g., AI Tools):", delSectionConfirm: "Are you sure you want to delete this entire section?", modalAddSection: "Add to Custom Section",
                 renameSectionPrompt: "Enter new section name:",
                 sizeTitle: "Card Size",
+                editLink: "Edit", moveUp: "Move Up", moveDown: "Move Down", editTitle: "Edit Link", editSaved: "Changes saved",
+                emptyTitle: "Nothing here yet", emptyHint: "Log in as admin, then click \"Add Custom Section\" to start organizing your favorite sites.",
                 pwdTitle: "Change Admin Password (Cloud Sync)", pwdInputPlace: "Enter new password", saveBtn: "Save", pwdUpdateSuccess: "Admin password updated successfully! Valid on next login."
             }
         };
@@ -496,7 +558,7 @@
         }
 
         function renderDynamicSections() {
-            document.querySelectorAll('.dynamic-section-card').forEach(el => el.remove());
+            document.querySelectorAll('.dynamic-section-card, .dynamic-empty').forEach(el => el.remove());
             const grid = document.getElementById('main-nav-grid');
             const addBtnCard = document.getElementById('add-section-card');
             let secs = cloudConfig.dynamicSections || [];
@@ -544,8 +606,17 @@
 
                     visibleLinks.forEach((link, idx) => {
                         const displayName = getLocalizedLinkName(link.name, link.url);
-                        let displayIcon = `<div class="${iconSizeClass} rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold shrink-0">${displayName.charAt(0).toUpperCase()}</div>`;
-                        try { if(link.url) displayIcon = `<img src="https://unavatar.io/duckduckgo/${new URL(link.url).hostname}" draggable="false" onerror="this.style.display='none'" class="${imgSizeClass} rounded object-contain shrink-0" alt="icon" />`; } catch(e){}
+                        const initial = displayName.charAt(0).toUpperCase();
+                        // 图标兜底：第三方 favicon 加载失败时自动露出首字母，避免出现空白
+                        let displayIcon = `<div class="${iconSizeClass} rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold shrink-0">${initial}</div>`;
+                        try {
+                            if (link.url) {
+                                displayIcon = `<span class="relative ${imgSizeClass} shrink-0" draggable="false">
+                                    <span class="absolute inset-0 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-[9px]">${initial}</span>
+                                    <img src="https://unavatar.io/duckduckgo/${new URL(link.url).hostname}" draggable="false" loading="lazy" decoding="async" onerror="this.remove()" class="relative ${imgSizeClass} rounded object-contain" alt="" />
+                                </span>`;
+                            }
+                        } catch(e){}
 
                         linksHtml += `
                         <div class="group relative flex items-center justify-between ${pClass} bg-slate-500/5 border border-slate-500/10 rounded-xl hover:bg-indigo-600/10 transition-all"
@@ -555,12 +626,17 @@
                              ondragover="handleDragOver(event, 'link')"
                              ondrop="handleDrop(event, 'link', '${sec.id}', ${idx})">
                             <div class="flex items-center w-full overflow-hidden">
-                                <i class="fas fa-grip-vertical text-slate-500 opacity-0 group-hover:opacity-50 transition-opacity ${dragMrClass} cursor-move admin-only text-[10px] shrink-0"></i>
+                                <i class="fas fa-grip-vertical link-grip text-slate-500 opacity-0 group-hover:opacity-50 transition-opacity ${dragMrClass} cursor-move admin-only text-[10px] shrink-0"></i>
                                 <a href="${link.url}" draggable="false" target="_blank" rel="noopener noreferrer" class="flex items-center ${spaceXClass} truncate w-full ${prClass}">
                                     ${displayIcon} <span class="${textSizeClass} font-medium truncate">${displayName}</span>
                                 </a>
                             </div>
-                            <button type="button" onclick="deleteSectionLink(event, '${sec.id}', ${idx})" class="admin-only absolute ${btnClass} text-slate-400 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-500/20 rounded cursor-pointer shrink-0"><i class="fas fa-trash-alt"></i></button>
+                            <div class="link-actions admin-only absolute ${btnClass} flex items-center gap-0.5 bg-slate-900/85 border border-slate-600/40 rounded-md backdrop-blur-sm px-1 py-0.5 z-[20]">
+                                <button type="button" onclick="moveLink(event, '${sec.id}', ${idx}, -1)" class="text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer px-0.5" title="${t('moveUp')}"><i class="fas fa-arrow-up"></i></button>
+                                <button type="button" onclick="moveLink(event, '${sec.id}', ${idx}, 1)" class="text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer px-0.5" title="${t('moveDown')}"><i class="fas fa-arrow-down"></i></button>
+                                <button type="button" onclick="openEditLinkModal('${sec.id}', ${idx})" class="text-slate-300 hover:text-sky-300 transition-colors cursor-pointer px-0.5" title="${t('editLink')}"><i class="fas fa-pen"></i></button>
+                                <button type="button" onclick="deleteSectionLink(event, '${sec.id}', ${idx})" class="text-slate-400 hover:text-red-400 transition-colors cursor-pointer px-0.5" title="删除"><i class="fas fa-trash-alt"></i></button>
+                            </div>
                         </div>`;
                     });
                 }
@@ -580,14 +656,18 @@
                 }
 
                 card.innerHTML = `
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-semibold text-indigo-400 flex items-center cursor-move" title="长按拖拽排序" style="cursor: grab;">
+                    <div class="flex justify-between items-center gap-2 mb-4">
+                        <h3 class="text-lg font-semibold text-indigo-400 flex items-center min-w-0 cursor-move" title="长按拖拽排序" style="cursor: grab;">
                             <i class="fas fa-grip-vertical mr-2 text-slate-500 opacity-60 admin-only text-sm"></i>
-                            <i class="fas fa-layer-group mr-2.5"></i> <span>${sec.title}</span>
+                            <i class="fas fa-layer-group mr-2.5"></i> <span class="truncate">${sec.title}</span>
                         </h3>
                         <div class="flex gap-1.5 shrink-0 ml-2">
+                            <div class="section-move admin-only items-center gap-0.5 bg-slate-700/30 border border-slate-600/40 rounded-md px-1">
+                                <button type="button" onclick="moveSection(event, '${sec.id}', -1)" class="text-[10px] text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer" title="${t('moveUp')}"><i class="fas fa-arrow-up"></i></button>
+                                <button type="button" onclick="moveSection(event, '${sec.id}', 1)" class="text-[10px] text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer" title="${t('moveDown')}"><i class="fas fa-arrow-down"></i></button>
+                            </div>
                             <button type="button" onclick="cycleSectionSize('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]" title="${t('sizeTitle')}"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
-                            <button type="button" onclick="openLinkModal('section_${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]">${t('addCloud')}</button>
+                            <button type="button" onclick="openLinkModal('section_${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-md hover:bg-indigo-600/40 transition-colors cursor-pointer z-[50]"><i class="fas fa-plus"></i><span class="hidden sm:inline ml-1">${t('addCloud')}</span></button>
                             <button type="button" onclick="renameCustomSection('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-sky-600/20 text-sky-400 border border-sky-500/20 rounded-md hover:bg-sky-600/40 transition-colors cursor-pointer z-[50]"><i class="fas fa-pen"></i></button>
                             <button type="button" onclick="deleteCustomSection('${sec.id}')" class="admin-only text-[10px] px-2 py-1 bg-red-600/20 text-red-400 border border-red-500/20 rounded-md hover:bg-red-600/40 transition-colors cursor-pointer z-[50]"><i class="fas fa-trash"></i></button>
                         </div>
@@ -599,6 +679,17 @@
                 `;
                 grid.insertBefore(card, addBtnCard);
             });
+
+            // 空状态：一个分组都没有时给出引导，避免首页大片空白
+            if (secs.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'dynamic-empty empty-state rounded-2xl p-10 text-center md:col-span-2 xl:col-span-3';
+                empty.innerHTML = `
+                    <i class="fas fa-compass text-3xl text-slate-400/70 mb-3"></i>
+                    <p class="text-sm font-medium opacity-80">${t('emptyTitle')}</p>
+                    <p class="text-xs opacity-55 mt-1">${t('emptyHint')}</p>`;
+                grid.insertBefore(empty, addBtnCard);
+            }
             checkAdminSession();
         }
 
@@ -613,9 +704,16 @@
         const sTermNames = ["小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"];
         const sTermInfo = [0, 21208, 42467, 63836, 85337, 107014, 128867, 150921, 173149, 195551, 218072, 240693, 263343, 285989, 308563, 331033, 353350, 375494, 397447, 419210, 440795, 462224, 483532, 504758];
         function getSolarTerm(y, m, d) { const baseDate = new Date(1900, 0, 6, 2, 5, 0); const termDate = new Date((31556925974.7 * (y - 1900) + sTermInfo[(m * 2)]) + baseDate.getTime()); if (termDate.getMonth() == m && termDate.getDate() == d) return sTermNames[m * 2]; const termDate2 = new Date((31556925974.7 * (y - 1900) + sTermInfo[(m * 2 + 1)]) + baseDate.getTime()); if (termDate2.getMonth() == m && termDate2.getDate() == d) return sTermNames[m * 2 + 1]; return null; }
+        let lastClockText = '', lastGreetKey = '';
         function updateClockAndGreeting() {
             const now = new Date(); const y = now.getFullYear(), m = now.getMonth(), d = now.getDate(), h = now.getHours();
-            document.getElementById('clock').innerText = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            // 仅在秒数变化时写 DOM，避免每秒重复渲染
+            const clockText = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            if (clockText !== lastClockText) { document.getElementById('clock').innerText = clockText; lastClockText = clockText; }
+            // 问候语只跟小时/日期/语言有关，无需每秒重算节气与拼接
+            const greetKey = `${y}-${m}-${d}-${h}-${currentLang}`;
+            if (greetKey === lastGreetKey) return;
+            lastGreetKey = greetKey;
             let greetStr = "";
             if (currentLang === 'zh') {
                 const term = getSolarTerm(y, m, d); const md = `${String(m+1).padStart(2, '0')}${String(d).padStart(2, '0')}`;
@@ -629,12 +727,36 @@
         }
         setInterval(updateClockAndGreeting, 1000);
 
-        // --- 6. 多语言智能天气定位 ---
+        // --- 6. 多语言智能天气定位（30 分钟本地缓存 + 备用接口） ---
         let weatherState = { city: "Earth", temp: 26, code: 0, fetched: false };
+        const WEATHER_TTL = 30 * 60 * 1000;
+        async function locateByIp() {
+            // 主接口失败时自动换备用接口，减少“天气永远加载失败”的概率
+            try {
+                const r = await fetch('https://ipapi.co/json/'); if (r.ok) { const d = await r.json(); if (d.latitude && d.longitude) return { lat: d.latitude, lon: d.longitude, city: d.city }; }
+            } catch (e) {}
+            try {
+                const r = await fetch('https://ipwho.is/'); if (r.ok) { const d = await r.json(); if (d.success !== false && d.latitude && d.longitude) return { lat: d.latitude, lon: d.longitude, city: d.city }; }
+            } catch (e) {}
+            return null;
+        }
         async function fetchWeather() {
-            try { const ipRes = await fetch('https://ipapi.co/json/'); if(!ipRes.ok) throw new Error(); const ipData = await ipRes.json(); const { latitude, longitude, city } = ipData; if(!latitude || !longitude) throw new Error();
-                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`); const weatherData = await weatherRes.json();
-                weatherState = { city: city || "Earth", temp: Math.round(weatherData.current_weather.temperature), code: weatherData.current_weather.weathercode, fetched: true };
+            // 先读缓存，命中则直接渲染，省掉两次跨域请求
+            try {
+                const cached = JSON.parse(localStorage.getItem('nav_weather_cache') || 'null');
+                if (cached && cached.data && Date.now() - cached.ts < WEATHER_TTL) {
+                    weatherState = { ...cached.data, fetched: true };
+                    renderWeather();
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                const loc = await locateByIp(); if (!loc) throw new Error('locate failed');
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current_weather=true`);
+                const weatherData = await weatherRes.json();
+                weatherState = { city: loc.city || "Earth", temp: Math.round(weatherData.current_weather.temperature), code: weatherData.current_weather.weathercode, fetched: true };
+                localStorage.setItem('nav_weather_cache', JSON.stringify({ ts: Date.now(), data: { city: weatherState.city, temp: weatherState.temp, code: weatherState.code } }));
             } catch (e) { weatherState.fetched = false; } renderWeather();
         }
         function renderWeather() {
@@ -650,11 +772,47 @@
         // --- 7. 搜索引擎配置 ---
         const engines = { google: { action: 'https://www.google.com/search', name: 'q', placeholderKey: 'searchGoogle', icon: 'fab fa-google text-blue-400' }, bing: { action: 'https://cn.bing.com/search', name: 'q', placeholderKey: 'searchBing', icon: 'fab fa-microsoft text-teal-400' }, baidu: { action: 'https://www.baidu.com/s', name: 'wd', placeholderKey: 'searchBaidu', icon: 'fas fa-paw text-red-400' }, github: { action: 'https://github.com/search', name: 'q', placeholderKey: 'searchGithub', icon: 'fab fa-github text-slate-400' } };
         function toggleEngineMenu(e) { e.stopPropagation(); document.getElementById('engine-menu').classList.toggle('hidden'); }
-        function selectEngine(key) { currentEngineKey = key; const form = document.getElementById('search-form'); const input = document.getElementById('search-input'); const icon = document.getElementById('engine-icon'); form.action = engines[key].action; input.name = engines[key].name; input.setAttribute('data-i18n-placeholder', engines[key].placeholderKey); input.placeholder = t(engines[key].placeholderKey); icon.className = engines[key].icon; document.getElementById('engine-menu').classList.add('hidden'); }
+        function selectEngine(key) {
+            if (!engines[key]) return;
+            currentEngineKey = key; localStorage.setItem('nav_engine', key);
+            const form = document.getElementById('search-form'); const input = document.getElementById('search-input'); const icon = document.getElementById('engine-icon');
+            form.action = engines[key].action; input.name = engines[key].name;
+            input.setAttribute('data-i18n-placeholder', engines[key].placeholderKey); input.placeholder = t(engines[key].placeholderKey);
+            icon.className = engines[key].icon;
+            document.getElementById('engine-menu').classList.add('hidden');
+        }
 
         // --- 8. 原站长推荐 ---
-        function openLinkModal(target) { currentModalTarget = target; document.getElementById('modal-title-text').innerText = t('modalAddSection'); toggleModal(true); }
-        function toggleModal(show) { const modal = document.getElementById('modal'); if (show) { document.getElementById('site-name').value = ''; document.getElementById('site-url').value = ''; modal.classList.remove('hidden'); } else { modal.classList.add('hidden'); } }
+        function openLinkModal(target) {
+            editingLink = null; currentModalTarget = target;
+            document.getElementById('modal-title-text').innerText = t('modalAddSection');
+            toggleModal(true, false);
+        }
+        function openEditLinkModal(secId, idx) {
+            const sec = (cloudConfig.dynamicSections || []).find(s => s.id === secId);
+            if (!sec || !sec.links[idx]) return;
+            editingLink = { secId, idx };
+            currentModalTarget = `section_${secId}`;
+            document.getElementById('modal-title-text').innerText = t('editTitle');
+            toggleModal(true, true);
+            document.getElementById('site-name').value = sec.links[idx].name || '';
+            document.getElementById('site-url').value = sec.links[idx].url || '';
+        }
+        function toggleModal(show, keepValues = false) {
+            const modal = document.getElementById('modal');
+            if (show) {
+                if (!keepValues) {
+                    document.getElementById('site-name').value = '';
+                    document.getElementById('site-url').value = '';
+                }
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('site-name').focus(), 60);
+            } else {
+                modal.classList.add('hidden');
+                editingLink = null;
+                document.getElementById('modal-title-text').innerText = t('modalAddSection');
+            }
+        }
         function closeModalOnBlank(e) { if(e.target.id === 'modal') toggleModal(false); }
 
         async function saveActiveLink() {
@@ -662,15 +820,66 @@
             if(!name || !url) return alert(currentLang === 'zh' ? '请完整填写名称和网址！' : 'Please fill in both name and URL!');
             if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
+            if (editingLink) {
+                // 编辑已有链接：就地更新名称与网址，保留顺序
+                const secs = cloudConfig.dynamicSections || [];
+                const sec = secs.find(s => s.id === editingLink.secId);
+                if (sec && sec.links[editingLink.idx]) {
+                    sec.links[editingLink.idx] = { ...sec.links[editingLink.idx], name, url };
+                    saveDynamicSections(secs);
+                }
+                toggleModal(false);
+                return;
+            }
+
             if (currentModalTarget.startsWith('section_')) {
                 const secId = currentModalTarget.replace('section_', ''); let secs = cloudConfig.dynamicSections || []; const sec = secs.find(s => s.id === secId);
                 if(sec) { sec.links.push({ name, url }); saveDynamicSections(secs); }
             } toggleModal(false);
         }
 
+        // 链接排序（触屏设备没有原生拖拽，用按钮兜底）
+        function moveLink(e, secId, idx, dir) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const secs = cloudConfig.dynamicSections || [];
+            const sec = secs.find(s => s.id === secId);
+            if (!sec) return;
+            const target = idx + dir;
+            if (target < 0 || target >= sec.links.length) return;
+            const tmp = sec.links[idx]; sec.links[idx] = sec.links[target]; sec.links[target] = tmp;
+            saveDynamicSections(secs);
+        }
+
+        // 分组排序（同上，触屏兜底）
+        function moveSection(e, secId, dir) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const secs = cloudConfig.dynamicSections || [];
+            const idx = secs.findIndex(s => s.id === secId);
+            const target = idx + dir;
+            if (idx < 0 || target < 0 || target >= secs.length) return;
+            const tmp = secs[idx]; secs[idx] = secs[target]; secs[target] = tmp;
+            saveDynamicSections(secs);
+        }
+
         // --- 初始化运转 ---
         document.addEventListener('click', () => { document.getElementById('engine-menu').classList.add('hidden'); document.getElementById('theme-panel').classList.add('hidden'); });
-        checkAdminSession(); document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en'; applyLanguage(); updateClockAndGreeting(); fetchWeather(); initCloudData();
+
+        // 键盘快捷键：`/` 聚焦搜索框，`Esc` 关闭弹窗与浮层
+        document.addEventListener('keydown', (e) => {
+            const el = document.activeElement;
+            const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+            if (e.key === '/' && !typing) { e.preventDefault(); document.getElementById('search-input').focus(); return; }
+            if (e.key === 'Escape') {
+                document.getElementById('engine-menu').classList.add('hidden');
+                document.getElementById('theme-panel').classList.add('hidden');
+                if (!document.getElementById('modal').classList.contains('hidden')) toggleModal(false);
+            }
+        });
+
+        checkAdminSession(); document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        // 恢复上次使用的搜索引擎
+        const savedEngine = localStorage.getItem('nav_engine'); if (savedEngine && engines[savedEngine]) selectEngine(savedEngine);
+        applyLanguage(); updateClockAndGreeting(); fetchWeather(); initCloudData();
     </script>
 </body>
 </html>
