@@ -4,7 +4,7 @@
  *      静态资源与跨域 CDN 走 stale-while-revalidate（秒开，后台更新）
  * 发新版只需要改 CACHE 名里的版本号。
  */
-const CACHE = 'smartnav-v1';
+const CACHE = 'smartnav-v2';
 
 const SHELL = [
   '/',
@@ -17,11 +17,27 @@ const SHELL = [
   '/apple-touch-icon.png'
 ];
 
+// 首次访问就能离线的关键：Tailwind 与图标字体是跨域资源，不预缓存的话
+// 断网打开只有裸 HTML。opaque 响应无法用 cache.add()，这里手工 fetch + put。
+const CDN = [
+  'https://cdn.tailwindcss.com',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.all(
       SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
+    );
+    await Promise.all(
+      CDN.map(async (url) => {
+        try {
+          const res = await fetch(new Request(url, { mode: 'no-cors', credentials: 'omit' }));
+          if (res) await cache.put(url, res);
+        } catch (err) {}
+      })
     );
   })());
 });
