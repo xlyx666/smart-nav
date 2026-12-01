@@ -4,17 +4,17 @@
  *      静态资源与跨域 CDN 走 stale-while-revalidate（秒开，后台更新）
  * 发新版只需要改 CACHE 名里的版本号。
  */
-const CACHE = 'smartnav-v2';
+const CACHE = 'smartnav-v3';
 
 const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon-32.png',
-  '/favicon-16.png',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png'
+  '/favicon-32.png?v=2',
+  '/favicon-16.png?v=2',
+  '/icon-192.png?v=2',
+  '/icon-512.png?v=2',
+  '/apple-touch-icon.png?v=2'
 ];
 
 // 首次访问就能离线的关键：Tailwind 与图标字体是跨域资源，不预缓存的话
