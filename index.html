@@ -659,9 +659,12 @@
                         let displayIcon = `<div class="${iconSizeClass} rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold shrink-0">${initial}</div>`;
                         try {
                             if (link.url) {
+                                // 三级图标链：先直连站点自己的 favicon（自建站/小站最准、国内直连快），
+                                // 失败再走 unavatar（聚合 DDG 等源），最后兜底首字母
+                                const host = new URL(link.url).hostname;
                                 displayIcon = `<span class="relative ${imgSizeClass} shrink-0" draggable="false">
                                     <span class="absolute inset-0 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-[9px]">${initial}</span>
-                                    <img src="https://unavatar.io/duckduckgo/${new URL(link.url).hostname}" draggable="false" loading="lazy" decoding="async" onerror="this.remove()" class="relative ${imgSizeClass} rounded object-contain" alt="" />
+                                    <img src="https://${host}/favicon.ico" data-f="" draggable="false" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://unavatar.io/duckduckgo/${host}'}else{this.remove()}" class="relative ${imgSizeClass} rounded object-contain" alt="" />
                                 </span>`;
                             }
                         } catch(e){}
